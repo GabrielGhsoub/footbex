@@ -151,9 +151,9 @@
                         @endforeach
                     </div>
 
-                    {{-- Double Points Opt-In (only for gameweek 20+ and if admin set a match) --}}
+                    {{-- Double Points Opt-In (only for gameweek 19+ and if admin set a match) --}}
                     {{-- Hide if user has a Gameweek Boost (pending, approved, or rejected) - powers don't stack --}}
-                    @if($gameweek && $gameweek >= 20 && $doublePointMatch && !$gameweekBoost)
+                    @if($gameweek && $gameweek >= 19 && $doublePointMatch && !$gameweekBoost)
                         <div class="card mt-4 bg-light border-warning">
                             <div class="card-header bg-warning">
                                 <h5 class="mb-0"><i class="fas fa-bolt mr-2"></i>Double Points Power Play Opportunity!</h5>
@@ -200,8 +200,8 @@
                         </div>
                     @endif
 
-                    {{-- Gameweek Boost Power-Up (only for gameweek 20+ and if user hasn't used it) --}}
-                    @if($gameweek && $gameweek >= 20)
+                    {{-- Gameweek Boost Power-Up (only for gameweek 19+ and if user hasn't used it) --}}
+                    @if($gameweek && $gameweek >= 19)
                         <div class="card mt-4 bg-light border-warning">
                             <div class="card-header bg-warning">
                                 <h5 class="mb-0"><i class="fas fa-rocket mr-2"></i>Gameweek Boost</h5>
