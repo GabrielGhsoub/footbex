@@ -3,7 +3,14 @@
 @section('title', 'Weekly Premier League Bets')
 
 @section('content_header')
-    <h1><i class="fas fa-futbol mr-2"></i>Premier League - Bet on This Week's Matches</h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <h1><i class="fas fa-futbol mr-2"></i>Premier League - Bet on This Week's Matches</h1>
+        @if($existingSlip && $existingSlip->predictions->isNotEmpty())
+            <a href="{{ route('betting.other_users_predictions') }}" class="btn btn-info btn-sm mt-2 mt-md-0">
+                <i class="fas fa-users mr-1"></i>See Other Users' Predictions
+            </a>
+        @endif
+    </div>
 @stop
 
 @section('content')

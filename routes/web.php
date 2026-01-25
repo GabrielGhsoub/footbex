@@ -36,6 +36,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('/weekly-bet', [BettingController::class, 'showCurrentWeekBetForm'])->name('betting.show_form');
     Route::post('/weekly-bet', [BettingController::class, 'storeCurrentWeekBet'])->name('betting.store');
     Route::get('/my-bets', [BettingController::class, 'myBets'])->name('betting.my_bets');
+    Route::get('/other-users-predictions', [BettingController::class, 'getOtherUsersPredictions'])->name('betting.other_users_predictions');
 
     // Double Point Requests
     Route::post('/double-point-request', [DoublePointRequestController::class, 'store'])->name('double_point.store');

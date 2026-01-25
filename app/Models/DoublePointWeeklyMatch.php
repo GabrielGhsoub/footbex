@@ -25,4 +25,12 @@ class DoublePointWeeklyMatch extends Model
     {
         return $this->belongsTo(User::class, 'set_by');
     }
+
+    /**
+     * Get the admin who set this match (alias for admin)
+     */
+    public function setter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'set_by');
+    }
 }

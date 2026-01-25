@@ -3,7 +3,12 @@
 @section('title', 'My Weekly Bets')
 
 @section('content_header')
-    <h1><i class="fas fa-receipt mr-2"></i>My Weekly Bet Slips</h1>
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <h1><i class="fas fa-receipt mr-2"></i>My Weekly Bet Slips</h1>
+        <a href="{{ route('betting.other_users_predictions') }}" class="btn btn-info btn-sm mt-2 mt-md-0">
+            <i class="fas fa-users mr-1"></i>See Other Users' Predictions
+        </a>
+    </div>
 @stop
 
 @section('content')
