@@ -408,4 +408,50 @@ class BettingController extends Controller
             'slips' => $slips,
         ]);
     }
+
+    /**
+     * Get other users' predictions for the current week.
+     */
+    public function getOtherUsersPredictions()
+    {
+        $user = Auth::user();
+        $effectiveNow = $this->getEffectiveTime();
+        $bettingWeekReferenceDate = $effectiveNow->copy();
+        $bettingWeekIdentifier = $bettingWeekReferenceDate->format('o-W');
+
+        // Check if the current user has submitted predictions for this week
+        $userSlip = WeeklyBetSlip::where('user_id', $user->id)
+            ->where('week_identifier', $bettingWeekIdentifier)
+            ->with('predictions')
+            ->first();
+
+        // User must have at least one prediction to view others' predictions
+        if (!$userSlip || $userSlip->predictions->isEmpty()) {
+            return redirect()->route('betting.show_form')
+                ->with('error', 'You must submit your predictions first before viewing other users\' predictions.');
+        }
+
+        // Get all slips for this week except the current user's
+        $otherUsersSlips = WeeklyBetSlip::where('week_identifier', $bettingWeekIdentifier)
+            ->where('user_id', '!=', $user->id)
+            ->with([
+                'user:id,name',
+                'predictions' => fn($query) => $query->orderBy('match_utc_date_time', 'asc')
+            ])
+            ->get();
+
+        // Get match details for this week
+        $matchesResponse = $this->footballDataService->getWeeklyMatches($bettingWeekReferenceDate);
+        $matches = $matchesResponse['success'] ? $matchesResponse['data'] : [];
+
+        // Get the gameweek number
+        $gameweek = !empty($matches) ? ($matches[0]['matchday'] ?? null) : null;
+
+        return view('betting.other_users_predictions', [
+            'otherUsersSlips' => $otherUsersSlips,
+            'weekIdentifier' => $bettingWeekIdentifier,
+            'gameweek' => $gameweek,
+            'matches' => $matches,
+        ]);
+    }
 }

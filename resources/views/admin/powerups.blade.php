@@ -95,6 +95,49 @@
         </div>
     </div>
 
+    {{-- Historical Double Point Matches --}}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary">
+            <h3 class="card-title"><i class="fas fa-history mr-2"></i>Historical Double Point Matches (All Weeks)</h3>
+        </div>
+        <div class="card-body">
+            @if($historicalDoublePointMatches->isEmpty())
+                <p class="text-muted text-center py-3">No historical double point matches set yet.</p>
+            @else
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Week</th>
+                                <th>Match</th>
+                                <th>Set By</th>
+                                <th>Set At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($historicalDoublePointMatches as $match)
+                                <tr class="{{ $match->week_identifier === $weekIdentifier ? 'table-primary' : '' }}">
+                                    <td>
+                                        {{ $match->week_identifier }}
+                                        @if($match->week_identifier === $weekIdentifier)
+                                            <span class="badge badge-primary ml-2">Current</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <i class="fas fa-futbol text-muted mr-1"></i>
+                                        {{ $match->home_team_name }} vs {{ $match->away_team_name }}
+                                    </td>
+                                    <td>{{ $match->setter->name ?? 'N/A' }}</td>
+                                    <td>{{ $match->created_at->format('M j, Y H:i') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </div>
+
     {{-- Double Point Opt-In Requests --}}
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-info">
@@ -254,6 +297,208 @@
                                                 <td><span class="badge badge-info">{{ ucfirst(str_replace('_', ' ', $req->prediction->predicted_outcome)) }}</span></td>
                                                 <td>{{ $req->approver->name ?? 'N/A' }}</td>
                                                 <td>{{ $req->rejection_reason ?? 'No reason provided' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    {{-- Historical Double Point Requests (All Weeks) --}}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-secondary">
+            <h3 class="card-title"><i class="fas fa-history mr-2"></i>Historical Double Point Requests (All Weeks)</h3>
+        </div>
+        <div class="card-body">
+            @if($historicalDoublePointRequests->isEmpty())
+                <p class="text-muted text-center py-3">No historical double point requests yet.</p>
+            @else
+                <ul class="nav nav-tabs mb-3">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#hist-dp-all">
+                            All <span class="badge badge-secondary">{{ $historicalDoublePointRequests->count() }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#hist-dp-approved">
+                            Approved <span class="badge badge-success">{{ $historicalDoublePointRequests->where('status', 'approved')->count() }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#hist-dp-rejected">
+                            Rejected <span class="badge badge-danger">{{ $historicalDoublePointRequests->where('status', 'rejected')->count() }}</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#hist-dp-pending">
+                            Pending <span class="badge badge-warning">{{ $historicalDoublePointRequests->where('status', 'pending')->count() }}</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    {{-- All Requests --}}
+                    <div class="tab-pane fade show active" id="hist-dp-all">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Week</th>
+                                        <th>User</th>
+                                        <th>Match</th>
+                                        <th>Prediction</th>
+                                        <th>Status</th>
+                                        <th>Processed By</th>
+                                        <th>Submitted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($historicalDoublePointRequests as $req)
+                                        <tr class="{{ $req->week_identifier === $weekIdentifier ? 'table-info' : '' }}">
+                                            <td>
+                                                {{ $req->week_identifier }}
+                                                @if($req->week_identifier === $weekIdentifier)
+                                                    <span class="badge badge-info badge-sm">Current</span>
+                                                @endif
+                                            </td>
+                                            <td>{{ $req->user->name }}</td>
+                                            <td>{{ $req->prediction->home_team_name }} vs {{ $req->prediction->away_team_name }}</td>
+                                            <td>
+                                                <span class="badge badge-info badge-sm">
+                                                    {{ ucfirst(str_replace('_', ' ', $req->prediction->predicted_outcome)) }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                @switch($req->status)
+                                                    @case('pending')
+                                                        <span class="badge badge-warning">Pending</span>
+                                                        @break
+                                                    @case('approved')
+                                                        <span class="badge badge-success">Approved</span>
+                                                        @break
+                                                    @case('rejected')
+                                                        <span class="badge badge-danger">Rejected</span>
+                                                        @break
+                                                @endswitch
+                                            </td>
+                                            <td>{{ $req->approver->name ?? 'N/A' }}</td>
+                                            <td>{{ $req->created_at->format('M j, Y') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {{-- Approved --}}
+                    <div class="tab-pane fade" id="hist-dp-approved">
+                        @if($historicalDoublePointRequests->where('status', 'approved')->isEmpty())
+                            <p class="text-muted text-center py-3">No approved requests.</p>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Week</th>
+                                            <th>User</th>
+                                            <th>Match</th>
+                                            <th>Prediction</th>
+                                            <th>Approved By</th>
+                                            <th>Approved At</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($historicalDoublePointRequests->where('status', 'approved') as $req)
+                                            <tr class="{{ $req->week_identifier === $weekIdentifier ? 'table-info' : '' }}">
+                                                <td>{{ $req->week_identifier }}</td>
+                                                <td>{{ $req->user->name }}</td>
+                                                <td>{{ $req->prediction->home_team_name }} vs {{ $req->prediction->away_team_name }}</td>
+                                                <td>
+                                                    <span class="badge badge-info badge-sm">
+                                                        {{ ucfirst(str_replace('_', ' ', $req->prediction->predicted_outcome)) }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ $req->approver->name ?? 'N/A' }}</td>
+                                                <td>{{ $req->approved_at ? $req->approved_at->format('M j, Y H:i') : 'N/A' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Rejected --}}
+                    <div class="tab-pane fade" id="hist-dp-rejected">
+                        @if($historicalDoublePointRequests->where('status', 'rejected')->isEmpty())
+                            <p class="text-muted text-center py-3">No rejected requests.</p>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Week</th>
+                                            <th>User</th>
+                                            <th>Match</th>
+                                            <th>Prediction</th>
+                                            <th>Rejected By</th>
+                                            <th>Reason</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($historicalDoublePointRequests->where('status', 'rejected') as $req)
+                                            <tr class="{{ $req->week_identifier === $weekIdentifier ? 'table-info' : '' }}">
+                                                <td>{{ $req->week_identifier }}</td>
+                                                <td>{{ $req->user->name }}</td>
+                                                <td>{{ $req->prediction->home_team_name }} vs {{ $req->prediction->away_team_name }}</td>
+                                                <td>
+                                                    <span class="badge badge-info badge-sm">
+                                                        {{ ucfirst(str_replace('_', ' ', $req->prediction->predicted_outcome)) }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ $req->approver->name ?? 'N/A' }}</td>
+                                                <td>{{ $req->rejection_reason ?? 'No reason provided' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Pending --}}
+                    <div class="tab-pane fade" id="hist-dp-pending">
+                        @if($historicalDoublePointRequests->where('status', 'pending')->isEmpty())
+                            <p class="text-muted text-center py-3">No pending requests.</p>
+                        @else
+                            <div class="table-responsive">
+                                <table class="table table-hover table-sm">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Week</th>
+                                            <th>User</th>
+                                            <th>Match</th>
+                                            <th>Prediction</th>
+                                            <th>Submitted</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($historicalDoublePointRequests->where('status', 'pending') as $req)
+                                            <tr class="{{ $req->week_identifier === $weekIdentifier ? 'table-info' : '' }}">
+                                                <td>{{ $req->week_identifier }}</td>
+                                                <td>{{ $req->user->name }}</td>
+                                                <td>{{ $req->prediction->home_team_name }} vs {{ $req->prediction->away_team_name }}</td>
+                                                <td>
+                                                    <span class="badge badge-info badge-sm">
+                                                        {{ ucfirst(str_replace('_', ' ', $req->prediction->predicted_outcome)) }}
+                                                    </span>
+                                                </td>
+                                                <td>{{ $req->created_at->format('M j, Y H:i') }}</td>
                                             </tr>
                                         @endforeach
                                     </tbody>

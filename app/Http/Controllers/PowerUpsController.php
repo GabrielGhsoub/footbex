@@ -47,10 +47,21 @@ class PowerUpsController extends Controller
             usort($matches, fn($a, $b) => strcmp($a['utcDate'], $b['utcDate']));
         }
 
-        // Get double point opt-in requests for this week
+        // Get double point opt-in requests for this week (current)
         $doublePointRequests = DoublePointRequest::with(['user', 'prediction'])
             ->where('week_identifier', $weekIdentifier)
             ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Get ALL historical double point requests (for all weeks)
+        $historicalDoublePointRequests = DoublePointRequest::with(['user', 'prediction', 'approver'])
+            ->orderBy('week_identifier', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Get ALL historical double point matches set by admin
+        $historicalDoublePointMatches = DoublePointWeeklyMatch::with(['setter'])
+            ->orderBy('week_identifier', 'desc')
             ->get();
 
         // Get all gameweek boost requests (not filtered by week)
@@ -79,6 +90,8 @@ class PowerUpsController extends Controller
             'matches',
             'message',
             'doublePointRequests',
+            'historicalDoublePointRequests',
+            'historicalDoublePointMatches',
             'boostRequests'
         ));
     }
