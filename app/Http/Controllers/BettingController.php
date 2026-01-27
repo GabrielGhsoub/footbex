@@ -287,13 +287,14 @@ class BettingController extends Controller
         // Handle Double Point Opt-In
         $optInDoublePoints = $request->input('opt_in_double_points', false);
         if ($optInDoublePoints) {
-            // Check if user has an approved Gameweek Boost (powers don't stack)
-            $approvedBoost = GameweekBoostRequest::where('user_id', $user->id)
+            // Check if user has an approved Gameweek Boost FOR THIS WEEK (powers don't stack only within same week)
+            $approvedBoostThisWeek = GameweekBoostRequest::where('user_id', $user->id)
                 ->where('status', 'approved')
+                ->where('week_identifier', $bettingWeekIdentifier)
                 ->first();
 
-            if ($approvedBoost) {
-                Log::warning('User attempted to opt-in for double points but has an approved Gameweek Boost', [
+            if ($approvedBoostThisWeek) {
+                Log::warning('User attempted to opt-in for double points but has an approved Gameweek Boost for this week', [
                     'user_id' => $user->id,
                     'week' => $bettingWeekIdentifier
                 ]);
