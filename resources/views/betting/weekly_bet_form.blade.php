@@ -159,8 +159,13 @@
                     </div>
 
                     {{-- Double Points Opt-In (only for gameweek 19+ and if admin set a match) --}}
-                    {{-- Hide if user has a Gameweek Boost (pending, approved, or rejected) - powers don't stack --}}
-                    @if($gameweek && $gameweek >= 19 && $doublePointMatch && !$gameweekBoost)
+                    {{-- Hide only if user has an APPROVED Gameweek Boost for THIS WEEK - powers don't stack --}}
+                    @php
+                        $hasActiveBoostThisWeek = $gameweekBoost &&
+                                                  $gameweekBoost->status === 'approved' &&
+                                                  $gameweekBoost->week_identifier === $weekIdentifier;
+                    @endphp
+                    @if($gameweek && $gameweek >= 19 && $doublePointMatch && !$hasActiveBoostThisWeek)
                         <div class="card mt-4 bg-light border-warning">
                             <div class="card-header bg-warning">
                                 <h5 class="mb-0"><i class="fas fa-bolt mr-2"></i>Double Points Power Play Opportunity!</h5>
