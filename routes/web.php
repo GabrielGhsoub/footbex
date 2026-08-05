@@ -41,8 +41,7 @@ Route::group(['middleware' => 'auth'], function () {
     // Double Point Requests
     Route::post('/double-point-request', [DoublePointRequestController::class, 'store'])->name('double_point.store');
 
-    Route::prefix('admin')->name('admin.')->group(function () {
-        // In a real app, you would add an 'is_admin' middleware to this group
+    Route::prefix('admin')->middleware('admin')->name('admin.')->group(function () {
         Route::get('/time-test', [TimeTestingController::class, 'show'])->name('time.show');
         Route::post('/time-test/set', [TimeTestingController::class, 'set'])->name('time.set');
         Route::post('/time-test/reset', [TimeTestingController::class, 'reset'])->name('time.reset');

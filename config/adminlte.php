@@ -338,6 +338,25 @@ return [
                 ],
             ],
         ],
+        ['header' => 'ADMIN', 'can' => 'admin'],
+        [
+            'text' => 'Power-Ups',
+            'route' => 'admin.powerups.index',
+            'icon' => 'fas fa-fw fa-bolt',
+            'can' => 'admin',
+        ],
+        [
+            'text' => 'Add User',
+            'route' => 'admin.register',
+            'icon' => 'fas fa-fw fa-user-plus',
+            'can' => 'admin',
+        ],
+        [
+            'text' => 'Time / Settle',
+            'route' => 'admin.time.show',
+            'icon' => 'fas fa-fw fa-clock',
+            'can' => 'admin',
+        ],
         ['header' => 'ACCOUNT SETTINGS'],
         [
             'text' => 'profile',
