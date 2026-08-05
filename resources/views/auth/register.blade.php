@@ -5,7 +5,7 @@
         <div class="card">
 
             <div class="card-body">
-                <form method="POST" action="{{ route('register') }}">
+                <form method="POST" action="{{ route('admin.register') }}">
                     @csrf
 
                     <div class="form-group mb-3">
