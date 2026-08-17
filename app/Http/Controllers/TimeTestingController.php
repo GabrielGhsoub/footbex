@@ -89,14 +89,11 @@ class TimeTestingController extends Controller
     }
 
     /**
-     * NEW METHOD: Update the prize pool size.
+     * Update the prize pool size. Available in every environment — the route is
+     * already restricted to admins, and the pool is a real production setting.
      */
     public function updatePoolSize(Request $request)
     {
-        if (!app()->environment('local', 'testing')) {
-            return redirect()->route('admin.time.show')->with('error', 'This feature is only available in local/testing environments.');
-        }
-
         $request->validate([
             'pool_size' => 'required|numeric|min:0',
         ]);

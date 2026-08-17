@@ -31,14 +31,6 @@
         </div>
     @endif
 
-    @if($gameweek && $gameweek < 19)
-        <div class="alert alert-info">
-            <i class="fas fa-info-circle mr-2"></i>
-            <strong>Power-Ups are available from Gameweek 19 onwards.</strong>
-            <br>Current: Gameweek {{ $gameweek }}. Power-Ups will unlock at Gameweek 19.
-        </div>
-    @else
-    {{-- Power-Ups are only available from Gameweek 19 onwards --}}
 
     {{-- Double Point Match --}}
     <div class="card shadow-sm mb-4">
@@ -669,7 +661,6 @@
         </div>
     </div>
 
-    @endif {{-- End gameweek >= 19 check --}}
 </div>
 @stop
 

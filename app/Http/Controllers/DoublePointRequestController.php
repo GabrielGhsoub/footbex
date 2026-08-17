@@ -40,15 +40,6 @@ class DoublePointRequestController extends Controller
         // Get the week identifier from the slip
         $weekIdentifier = $prediction->weeklyBetSlip->week_identifier;
 
-        // Get the actual gameweek number from the match details via API
-        $matchDetails = $this->footballDataService->getMatchDetails($prediction->match_id);
-        $gameweek = $matchDetails['matchday'] ?? null;
-
-        // Check if it's gameweek 19 or later
-        if (!$gameweek || $gameweek < 19) {
-            return redirect()->back()->with('error', 'Double points feature is only available from gameweek 19 onwards.');
-        }
-
         // Check if user already has a double point request for this week
         $existingRequest = DoublePointRequest::where('user_id', $user->id)
             ->where('week_identifier', $weekIdentifier)

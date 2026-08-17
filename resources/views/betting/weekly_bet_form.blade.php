@@ -158,14 +158,14 @@
                         @endforeach
                     </div>
 
-                    {{-- Double Points Opt-In (only for gameweek 19+ and if admin set a match) --}}
+                    {{-- Double Points Opt-In (shown whenever an admin has set a featured match for the week) --}}
                     {{-- Hide only if user has an APPROVED Gameweek Boost for THIS WEEK - powers don't stack --}}
                     @php
                         $hasActiveBoostThisWeek = $gameweekBoost &&
                                                   $gameweekBoost->status === 'approved' &&
                                                   $gameweekBoost->week_identifier === $weekIdentifier;
                     @endphp
-                    @if($gameweek && $gameweek >= 19 && $doublePointMatch && !$hasActiveBoostThisWeek)
+                    @if($doublePointMatch && !$hasActiveBoostThisWeek)
                         <div class="card mt-4 bg-light border-warning">
                             <div class="card-header bg-warning">
                                 <h5 class="mb-0"><i class="fas fa-bolt mr-2"></i>Double Points Power Play Opportunity!</h5>
@@ -212,54 +212,51 @@
                         </div>
                     @endif
 
-                    {{-- Gameweek Boost Power-Up (only for gameweek 19+ and if user hasn't used it) --}}
-                    @if($gameweek && $gameweek >= 19)
-                        <div class="card mt-4 bg-light border-warning">
-                            <div class="card-header bg-warning">
-                                <h5 class="mb-0"><i class="fas fa-rocket mr-2"></i>Gameweek Boost</h5>
-                            </div>
-                            <div class="card-body">
-                                @if(!$gameweekBoost)
-                                    {{-- User hasn't used their boost yet --}}
-                                    <div class="alert alert-info mb-3">
-                                        <i class="fas fa-star mr-2"></i>
-                                        <strong>Special Power-Up:</strong> Activate your Gameweek Boost to earn double points on ALL correct predictions this week!
-                                        <br><small>You can only use this once per season!</small>
-                                    </div>
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="activate_boost" name="activate_boost" value="1">
-                                        <label class="custom-control-label" for="activate_boost">
-                                            <strong>Yes, I want to activate my Gameweek Boost for this week!</strong>
-                                        </label>
-                                    </div>
-                                    <small class="form-text text-muted">
-                                        <i class="fas fa-info-circle"></i> Requires admin approval. If approved, ALL your correct predictions this week will earn 2 points instead of 1.
-                                    </small>
-                                @elseif($gameweekBoost->status === 'pending')
-                                    <div class="alert alert-warning">
-                                        <i class="fas fa-clock mr-2"></i>
-                                        <strong>Boost Pending:</strong> Your Gameweek Boost for week {{ $gameweekBoost->week_identifier }} is awaiting admin approval.
-                                    </div>
-                                @elseif($gameweekBoost->status === 'approved')
-                                    <div class="alert alert-success">
-                                        <i class="fas fa-check-circle mr-2"></i>
-                                        <strong>Boost Active:</strong> Your Gameweek Boost was used in week {{ $gameweekBoost->week_identifier }}.
-                                        @if($gameweekBoost->week_identifier === $weekIdentifier)
-                                            <br><span class="badge badge-success">ACTIVE THIS WEEK</span> - All correct predictions earn 2 points!
-                                        @endif
-                                    </div>
-                                @elseif($gameweekBoost->status === 'rejected')
-                                    <div class="alert alert-danger">
-                                        <i class="fas fa-times-circle mr-2"></i>
-                                        <strong>Boost Rejected:</strong> Your Gameweek Boost request was rejected.
-                                        @if($gameweekBoost->rejection_reason)
-                                            <br><small>Reason: {{ $gameweekBoost->rejection_reason }}</small>
-                                        @endif
-                                    </div>
-                                @endif
-                            </div>
+                    <div class="card mt-4 bg-light border-warning">
+                        <div class="card-header bg-warning">
+                            <h5 class="mb-0"><i class="fas fa-rocket mr-2"></i>Gameweek Boost</h5>
                         </div>
-                    @endif
+                        <div class="card-body">
+                            @if(!$gameweekBoost)
+                                {{-- User hasn't used their boost yet --}}
+                                <div class="alert alert-info mb-3">
+                                    <i class="fas fa-star mr-2"></i>
+                                    <strong>Special Power-Up:</strong> Activate your Gameweek Boost to earn double points on ALL correct predictions this week!
+                                    <br><small>You can only use this once per season!</small>
+                                </div>
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="activate_boost" name="activate_boost" value="1">
+                                    <label class="custom-control-label" for="activate_boost">
+                                        <strong>Yes, I want to activate my Gameweek Boost for this week!</strong>
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle"></i> Requires admin approval. If approved, ALL your correct predictions this week will earn 2 points instead of 1.
+                                </small>
+                            @elseif($gameweekBoost->status === 'pending')
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-clock mr-2"></i>
+                                    <strong>Boost Pending:</strong> Your Gameweek Boost for week {{ $gameweekBoost->week_identifier }} is awaiting admin approval.
+                                </div>
+                            @elseif($gameweekBoost->status === 'approved')
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle mr-2"></i>
+                                    <strong>Boost Active:</strong> Your Gameweek Boost was used in week {{ $gameweekBoost->week_identifier }}.
+                                    @if($gameweekBoost->week_identifier === $weekIdentifier)
+                                        <br><span class="badge badge-success">ACTIVE THIS WEEK</span> - All correct predictions earn 2 points!
+                                    @endif
+                                </div>
+                            @elseif($gameweekBoost->status === 'rejected')
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-times-circle mr-2"></i>
+                                    <strong>Boost Rejected:</strong> Your Gameweek Boost request was rejected.
+                                    @if($gameweekBoost->rejection_reason)
+                                        <br><small>Reason: {{ $gameweekBoost->rejection_reason }}</small>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    </div>
 
                     <div class="mt-4 text-center">
                         <button type="submit" class="btn btn-success btn-lg"><i class="fas fa-check-circle mr-2"></i>Submit Predictions</button>

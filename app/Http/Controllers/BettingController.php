@@ -21,6 +21,9 @@ class BettingController extends Controller
 
     protected FootballDataService $footballDataService;
 
+    /** Minutes before kickoff at which a match stops accepting predictions. */
+    protected const BETTING_CUTOFF_MINUTES = 5;
+
     public function __construct(FootballDataService $footballDataService)
     {
         $this->middleware('auth');
@@ -80,8 +83,8 @@ class BettingController extends Controller
         foreach ($matches as $key => $match) {
             try {
                 $matchTimeUtc = Carbon::parse($match['utcDate']);
-                $deadline = $matchTimeUtc->copy()->subHour();
-                
+                $deadline = $matchTimeUtc->copy()->subMinutes(self::BETTING_CUTOFF_MINUTES);
+
                 // Condition 1: Is the betting window open based on time?
                 $isTimeBettable = $effectiveNowUtc->lt($deadline);
                 
@@ -225,7 +228,7 @@ class BettingController extends Controller
             }
 
             $matchTimeUtc = Carbon::parse($matchTimes->get($matchId));
-            $deadline = $matchTimeUtc->copy()->subHour();
+            $deadline = $matchTimeUtc->copy()->subMinutes(self::BETTING_CUTOFF_MINUTES);
 
             $isTimeLocked = $effectiveNowUtc->gte($deadline);
 
