@@ -516,6 +516,12 @@
             <h3 class="card-title"><i class="fas fa-rocket mr-2"></i>Gameweek Boost Requests</h3>
         </div>
         <div class="card-body">
+            <div class="alert alert-warning">
+                <i class="fas fa-info-circle mr-2"></i>
+                Each user gets <strong>one boost per season</strong>. Only their most recent boost is
+                shown - when a user takes a boost in a new season their previous one is replaced, so
+                this list holds the current season only, not a season-by-season history.
+            </div>
             @if($boostRequests->isEmpty())
                 <p class="text-muted text-center py-3">No gameweek boost requests yet.</p>
             @else
@@ -548,6 +554,7 @@
                                     <thead class="thead-light">
                                         <tr>
                                             <th>User</th>
+                                            <th>Season</th>
                                             <th>Gameweek</th>
                                             <th>Submitted</th>
                                             <th class="text-center">Actions</th>
@@ -557,6 +564,7 @@
                                         @foreach($boostRequests->where('status', 'pending') as $req)
                                             <tr>
                                                 <td>{{ $req->user->name }}</td>
+                                                <td><span class="badge badge-secondary">{{ $req->season ?? "-" }}</span></td>
                                                 <td>{{ $req->week_identifier }}</td>
                                                 <td>{{ $req->created_at->diffForHumans() }}</td>
                                                 <td class="text-center">
@@ -614,6 +622,7 @@
                                     <thead class="thead-light">
                                         <tr>
                                             <th>User</th>
+                                            <th>Season</th>
                                             <th>Gameweek</th>
                                             <th>Approved By</th>
                                             <th>Approved At</th>
@@ -623,6 +632,7 @@
                                         @foreach($boostRequests->where('status', 'approved') as $req)
                                             <tr>
                                                 <td>{{ $req->user->name }}</td>
+                                                <td><span class="badge badge-secondary">{{ $req->season ?? "-" }}</span></td>
                                                 <td>{{ $req->week_identifier }}</td>
                                                 <td>{{ $req->approver->name ?? 'N/A' }}</td>
                                                 <td>{{ $req->approved_at ? $req->approved_at->format('M j, Y H:i') : 'N/A' }}</td>
@@ -644,6 +654,7 @@
                                     <thead class="thead-light">
                                         <tr>
                                             <th>User</th>
+                                            <th>Season</th>
                                             <th>Gameweek</th>
                                             <th>Rejected By</th>
                                             <th>Reason</th>
@@ -653,6 +664,7 @@
                                         @foreach($boostRequests->where('status', 'rejected') as $req)
                                             <tr>
                                                 <td>{{ $req->user->name }}</td>
+                                                <td><span class="badge badge-secondary">{{ $req->season ?? "-" }}</span></td>
                                                 <td>{{ $req->week_identifier }}</td>
                                                 <td>{{ $req->approver->name ?? 'N/A' }}</td>
                                                 <td>{{ $req->rejection_reason ?? 'No reason provided' }}</td>

@@ -222,7 +222,7 @@
                                 <div class="alert alert-info mb-3">
                                     <i class="fas fa-star mr-2"></i>
                                     <strong>Special Power-Up:</strong> Activate your Gameweek Boost to earn double points on ALL correct predictions this week!
-                                    <br><small>You can only use this once per season!</small>
+                                    <br><small>You get one boost per season - choose your week wisely!</small>
                                 </div>
                                 <div class="custom-control custom-checkbox">
                                     <input type="checkbox" class="custom-control-input" id="activate_boost" name="activate_boost" value="1">
@@ -241,7 +241,7 @@
                             @elseif($gameweekBoost->status === 'approved')
                                 <div class="alert alert-success">
                                     <i class="fas fa-check-circle mr-2"></i>
-                                    <strong>Boost Active:</strong> Your Gameweek Boost was used in week {{ $gameweekBoost->week_identifier }}.
+                                    <strong>Boost Used:</strong> You used this season's Gameweek Boost in week {{ $gameweekBoost->week_identifier }}.
                                     @if($gameweekBoost->week_identifier === $weekIdentifier)
                                         <br><span class="badge badge-success">ACTIVE THIS WEEK</span> - All correct predictions earn 2 points!
                                     @endif

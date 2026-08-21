@@ -123,8 +123,12 @@ class BettingController extends Controller
                 ->first();
         }
 
-        // Check if user has a gameweek boost (they can only have one ever)
+        // A user holds at most one boost row. It only counts against them if it was taken in the
+        // current season - an older one is treated as spent and will be reused on activation.
         $gameweekBoost = GameweekBoostRequest::where('user_id', $user->id)->first();
+        if ($gameweekBoost && !$gameweekBoost->belongsToSeasonOf($effectiveNow)) {
+            $gameweekBoost = null;
+        }
 
         // Get the actual gameweek number from match data (if matches exist)
         $gameweek = null;
@@ -290,27 +294,48 @@ class BettingController extends Controller
         // Handle Gameweek Boost Activation (auto-activated, no admin approval needed)
         $activateBoost = $request->input('activate_boost', false);
         if ($activateBoost) {
-            // Check if user already has a boost (they can only have one ever)
-            $existingBoost = GameweekBoostRequest::where('user_id', $user->id)->first();
+            $currentSeason = GameweekBoostRequest::seasonForDate($effectiveNow);
 
-            if (!$existingBoost) {
-                GameweekBoostRequest::create([
+            // The table is unique on user_id, so a user has at most one boost row. A row left over
+            // from an earlier season is reused rather than blocking them for good.
+            $existingBoost = GameweekBoostRequest::where('user_id', $user->id)->first();
+            $usedThisSeason = $existingBoost && $existingBoost->belongsToSeasonOf($effectiveNow);
+
+            if ($usedThisSeason) {
+                Log::warning('User already used their gameweek boost this season', [
                     'user_id' => $user->id,
+                    'season' => $currentSeason,
+                    'existing_week' => $existingBoost->week_identifier,
+                    'status' => $existingBoost->status
+                ]);
+            } else {
+                $boostAttributes = [
                     'week_identifier' => $bettingWeekIdentifier,
                     'status' => 'approved',
+                    'approved_by' => null,
                     'approved_at' => $this->getEffectiveTime(),
-                ]);
+                    'rejection_reason' => null,
+                ];
+
+                if ($existingBoost) {
+                    // Carried over from a previous season - roll the row forward.
+                    Log::info('Gameweek boost rolled over to a new season', [
+                        'user_id' => $user->id,
+                        'season' => $currentSeason,
+                        'previous_week' => $existingBoost->week_identifier,
+                        'previous_season' => $existingBoost->season
+                    ]);
+
+                    $existingBoost->update($boostAttributes);
+                } else {
+                    GameweekBoostRequest::create($boostAttributes + ['user_id' => $user->id]);
+                }
 
                 $successMessage .= ' Your Gameweek Boost is now ACTIVE for this week - all correct predictions earn 2 points!';
                 Log::info('Gameweek boost auto-activated', [
                     'user_id' => $user->id,
-                    'week' => $bettingWeekIdentifier
-                ]);
-            } else {
-                Log::warning('User already has a gameweek boost request', [
-                    'user_id' => $user->id,
-                    'existing_week' => $existingBoost->week_identifier,
-                    'status' => $existingBoost->status
+                    'week' => $bettingWeekIdentifier,
+                    'season' => $currentSeason
                 ]);
             }
         }
