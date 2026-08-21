@@ -287,17 +287,45 @@ class BettingController extends Controller
             $successMessage .= ' Note: Predictions for some matches were ignored as they are now locked (' . implode(', ', array_unique($lockedMatchesAttempted)) . ').';
         }
 
-        // Handle Double Point Opt-In
+        // Handle Gameweek Boost Activation (auto-activated, no admin approval needed)
+        $activateBoost = $request->input('activate_boost', false);
+        if ($activateBoost) {
+            // Check if user already has a boost (they can only have one ever)
+            $existingBoost = GameweekBoostRequest::where('user_id', $user->id)->first();
+
+            if (!$existingBoost) {
+                GameweekBoostRequest::create([
+                    'user_id' => $user->id,
+                    'week_identifier' => $bettingWeekIdentifier,
+                    'status' => 'approved',
+                    'approved_at' => $this->getEffectiveTime(),
+                ]);
+
+                $successMessage .= ' Your Gameweek Boost is now ACTIVE for this week - all correct predictions earn 2 points!';
+                Log::info('Gameweek boost auto-activated', [
+                    'user_id' => $user->id,
+                    'week' => $bettingWeekIdentifier
+                ]);
+            } else {
+                Log::warning('User already has a gameweek boost request', [
+                    'user_id' => $user->id,
+                    'existing_week' => $existingBoost->week_identifier,
+                    'status' => $existingBoost->status
+                ]);
+            }
+        }
+
+        // Handle Double Point Opt-In (auto-activated, no admin approval needed)
         $optInDoublePoints = $request->input('opt_in_double_points', false);
         if ($optInDoublePoints) {
-            // Check if user has an approved Gameweek Boost FOR THIS WEEK (powers don't stack only within same week)
+            // Powers don't stack: an active Gameweek Boost for this week takes priority
             $approvedBoostThisWeek = GameweekBoostRequest::where('user_id', $user->id)
                 ->where('status', 'approved')
                 ->where('week_identifier', $bettingWeekIdentifier)
                 ->first();
 
             if ($approvedBoostThisWeek) {
-                Log::warning('User attempted to opt-in for double points but has an approved Gameweek Boost for this week', [
+                Log::warning('User attempted to opt-in for double points but has an active Gameweek Boost for this week', [
                     'user_id' => $user->id,
                     'week' => $bettingWeekIdentifier
                 ]);
@@ -313,26 +341,30 @@ class BettingController extends Controller
                         ->first();
 
                     if (!$existingRequest) {
-                    // Find the prediction for the admin-selected double point match
-                    $prediction = WeeklyBetPrediction::where('weekly_bet_slip_id', $slip->id)
-                        ->where('match_id', $doublePointMatch->match_id)
-                        ->first();
+                        // Find the prediction for the admin-selected double point match
+                        $prediction = WeeklyBetPrediction::where('weekly_bet_slip_id', $slip->id)
+                            ->where('match_id', $doublePointMatch->match_id)
+                            ->first();
 
-                    if ($prediction) {
-                        DoublePointRequest::create([
-                            'user_id' => $user->id,
-                            'weekly_bet_prediction_id' => $prediction->id,
-                            'week_identifier' => $bettingWeekIdentifier,
-                            'status' => 'pending',
-                        ]);
+                        if ($prediction) {
+                            DoublePointRequest::create([
+                                'user_id' => $user->id,
+                                'weekly_bet_prediction_id' => $prediction->id,
+                                'week_identifier' => $bettingWeekIdentifier,
+                                'status' => 'approved',
+                                'approved_at' => $this->getEffectiveTime(),
+                            ]);
 
-                        $successMessage .= ' Your Double Points opt-in has been submitted for admin approval!';
-                        Log::info('Double point opt-in created', [
-                            'user_id' => $user->id,
-                            'match_id' => $doublePointMatch->match_id,
-                            'week' => $bettingWeekIdentifier
-                        ]);
-                    }
+                            // Activate straight away - this flag is what settlement scores on
+                            $prediction->update(['is_double_points' => true]);
+
+                            $successMessage .= ' Double Points is now ACTIVE on ' . $doublePointMatch->home_team_name . ' vs ' . $doublePointMatch->away_team_name . '!';
+                            Log::info('Double point opt-in auto-activated', [
+                                'user_id' => $user->id,
+                                'match_id' => $doublePointMatch->match_id,
+                                'week' => $bettingWeekIdentifier
+                            ]);
+                        }
                     } else {
                         Log::warning('User already has a double point request for this week', [
                             'user_id' => $user->id,
@@ -340,33 +372,6 @@ class BettingController extends Controller
                         ]);
                     }
                 }
-            }
-        }
-
-        // Handle Gameweek Boost Activation
-        $activateBoost = $request->input('activate_boost', false);
-        if ($activateBoost) {
-            // Check if user already has a boost (they can only have one ever)
-            $existingBoost = GameweekBoostRequest::where('user_id', $user->id)->first();
-
-            if (!$existingBoost) {
-                GameweekBoostRequest::create([
-                    'user_id' => $user->id,
-                    'week_identifier' => $bettingWeekIdentifier,
-                    'status' => 'pending',
-                ]);
-
-                $successMessage .= ' Your Gameweek Boost has been submitted for admin approval!';
-                Log::info('Gameweek boost request created', [
-                    'user_id' => $user->id,
-                    'week' => $bettingWeekIdentifier
-                ]);
-            } else {
-                Log::warning('User already has a gameweek boost request', [
-                    'user_id' => $user->id,
-                    'existing_week' => $existingBoost->week_identifier,
-                    'status' => $existingBoost->status
-                ]);
             }
         }
 

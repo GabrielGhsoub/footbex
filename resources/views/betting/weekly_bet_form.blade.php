@@ -184,8 +184,8 @@
                                         </div>
                                     @elseif($existingDoublePointRequest->status === 'approved')
                                         <div class="alert alert-success">
-                                            <i class="fas fa-check-circle mr-2"></i>
-                                            <strong>Approved!</strong> You'll earn 2 points if your prediction for this match is correct!
+                                            <i class="fas fa-bolt mr-2"></i>
+                                            <strong>Double Points ACTIVE!</strong> You'll earn 2 points if your prediction for this match is correct!
                                         </div>
                                     @elseif($existingDoublePointRequest->status === 'rejected')
                                         <div class="alert alert-danger">
@@ -196,7 +196,7 @@
                                 @else
                                     <p class="mb-3">
                 
-                                        <span class="text-info"><i class="fas fa-info-circle"></i> Requires admin approval.</span>
+                                        <span class="text-success"><i class="fas fa-bolt"></i> Activates instantly - no approval needed.</span>
                                     </p>
                                     <div class="custom-control custom-checkbox">
                                         <input type="checkbox" class="custom-control-input" id="opt_in_double_points" name="opt_in_double_points" value="1">
@@ -205,7 +205,7 @@
                                         </label>
                                     </div>
                                     <small class="form-text text-muted">
-                                        If your prediction for this match is correct AND the admin approves your opt-in, you'll earn 2 points instead of 1.
+                                        If your prediction for this match is correct, you'll earn 2 points instead of 1.
                                     </small>
                                 @endif
                             </div>
@@ -231,7 +231,7 @@
                                     </label>
                                 </div>
                                 <small class="form-text text-muted">
-                                    <i class="fas fa-info-circle"></i> Requires admin approval. If approved, ALL your correct predictions this week will earn 2 points instead of 1.
+                                    <i class="fas fa-bolt"></i> Activates instantly - no approval needed. ALL your correct predictions this week will earn 2 points instead of 1.
                                 </small>
                             @elseif($gameweekBoost->status === 'pending')
                                 <div class="alert alert-warning">

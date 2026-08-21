@@ -31,6 +31,13 @@
         </div>
     @endif
 
+    <div class="alert alert-info">
+        <i class="fas fa-bolt mr-2"></i>
+        <strong>Power-Ups now activate instantly.</strong> A user's Double Points opt-in and Gameweek
+        Boost are applied the moment they submit their bets — no approval step. The lists below are
+        kept as a full history; any rows still marked <em>Pending</em> are legacy requests from before
+        this change and can still be approved or rejected here.
+    </div>
 
     {{-- Double Point Match --}}
     <div class="card shadow-sm mb-4">
