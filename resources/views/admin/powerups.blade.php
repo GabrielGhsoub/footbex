@@ -33,10 +33,11 @@
 
     <div class="alert alert-info">
         <i class="fas fa-bolt mr-2"></i>
-        <strong>Power-Ups now activate instantly.</strong> A user's Double Points opt-in and Gameweek
-        Boost are applied the moment they submit their bets — no approval step. The lists below are
-        kept as a full history; any rows still marked <em>Pending</em> are legacy requests from before
-        this change and can still be approved or rejected here.
+        <strong>Double Points is automatic.</strong> Whichever match you set below is worth 2 points
+        to <em>every</em> player who predicts it correctly — there is no opt-in for users and no
+        approval for you. Gameweek Boost is self-service too, and activates the moment a user submits.
+        The opt-in lists further down are kept as history from the old flow; rows still marked
+        <em>Pending</em> are legacy and can still be approved or rejected.
     </div>
 
     {{-- Double Point Match --}}

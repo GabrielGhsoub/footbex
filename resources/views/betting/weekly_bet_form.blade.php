@@ -158,56 +158,25 @@
                         @endforeach
                     </div>
 
-                    {{-- Double Points Opt-In (shown whenever an admin has set a featured match for the week) --}}
-                    {{-- Hide only if user has an APPROVED Gameweek Boost for THIS WEEK - powers don't stack --}}
+                    {{-- Double Points match for the week - applies to everyone, nothing to opt in to --}}
+                    {{-- Hidden if the user has an ACTIVE Gameweek Boost for THIS WEEK - powers don't stack --}}
                     @php
                         $hasActiveBoostThisWeek = $gameweekBoost &&
                                                   $gameweekBoost->status === 'approved' &&
                                                   $gameweekBoost->week_identifier === $weekIdentifier;
                     @endphp
                     @if($doublePointMatch && !$hasActiveBoostThisWeek)
-                        <div class="card mt-4 bg-light border-warning">
+                        <div class="card mt-4 bg-light border-warning" id="doublePointsCard">
                             <div class="card-header bg-warning">
-                                <h5 class="mb-0"><i class="fas fa-bolt mr-2"></i>Double Points Power Play Opportunity!</h5>
+                                <h5 class="mb-0"><i class="fas fa-bolt mr-2"></i>Double Points Match</h5>
                             </div>
                             <div class="card-body">
-                                <div class="alert alert-info mb-3">
+                                <div class="alert alert-info mb-0">
                                     <i class="fas fa-star mr-2"></i>
-                                    <strong>Featured Match:</strong> {{ $doublePointMatch->home_team_name }} vs {{ $doublePointMatch->away_team_name }}
+                                    <strong>{{ $doublePointMatch->home_team_name }} vs {{ $doublePointMatch->away_team_name }}</strong>
+                                    <br>
+                                    Get this one right and it scores <strong>2 points</strong> instead of 1.
                                 </div>
-
-                                @if($existingDoublePointRequest)
-                                    @if($existingDoublePointRequest->status === 'pending')
-                                        <div class="alert alert-warning">
-                                            <i class="fas fa-clock mr-2"></i>
-                                            <strong>Status:</strong> Your opt-in is pending admin approval.
-                                        </div>
-                                    @elseif($existingDoublePointRequest->status === 'approved')
-                                        <div class="alert alert-success">
-                                            <i class="fas fa-bolt mr-2"></i>
-                                            <strong>Double Points ACTIVE!</strong> You'll earn 2 points if your prediction for this match is correct!
-                                        </div>
-                                    @elseif($existingDoublePointRequest->status === 'rejected')
-                                        <div class="alert alert-danger">
-                                            <i class="fas fa-times-circle mr-2"></i>
-                                            <strong>Rejected:</strong> {{ $existingDoublePointRequest->rejection_reason ?: 'Your opt-in was not approved.' }}
-                                        </div>
-                                    @endif
-                                @else
-                                    <p class="mb-3">
-                
-                                        <span class="text-success"><i class="fas fa-bolt"></i> Activates instantly - no approval needed.</span>
-                                    </p>
-                                    <div class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" id="opt_in_double_points" name="opt_in_double_points" value="1">
-                                        <label class="custom-control-label" for="opt_in_double_points">
-                                            <strong>Yes, I want to opt-in for double points on this match!</strong>
-                                        </label>
-                                    </div>
-                                    <small class="form-text text-muted">
-                                        If your prediction for this match is correct, you'll earn 2 points instead of 1.
-                                    </small>
-                                @endif
                             </div>
                         </div>
                     @endif
@@ -469,25 +438,16 @@
 @push('js')
 <script>
 $(document).ready(function() {
-    // Handle mutual exclusivity between Gameweek Boost and Double Points
+    // A Gameweek Boost already doubles every match this week, so the featured Double Points
+    // match is redundant while it is ticked - hide the card to make that clear.
     const boostCheckbox = $('#activate_boost');
-    const doublePointsCheckbox = $('#opt_in_double_points');
-    const doublePointsCard = doublePointsCheckbox.closest('.card');
+    const doublePointsCard = $('#doublePointsCard');
 
-    // When Gameweek Boost is checked, uncheck and hide Double Points
     boostCheckbox.on('change', function() {
         if (this.checked) {
-            doublePointsCheckbox.prop('checked', false);
             doublePointsCard.slideUp(300);
         } else {
             doublePointsCard.slideDown(300);
-        }
-    });
-
-    // When Double Points is checked, uncheck Gameweek Boost
-    doublePointsCheckbox.on('change', function() {
-        if (this.checked) {
-            boostCheckbox.prop('checked', false);
         }
     });
 });

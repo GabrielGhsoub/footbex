@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\WeeklyBetSlip;
 use App\Models\WeeklyBetPrediction; // Make sure this is imported
-use App\Models\DoublePointRequest;
 use App\Models\DoublePointWeeklyMatch;
 use App\Models\GameweekBoostRequest;
 use App\Services\FootballDataService;
@@ -59,7 +58,6 @@ class BettingController extends Controller
                 'gameweek' => null, // No gameweek if no matches (e.g., international break)
                 'upcomingGameweek' => $upcomingGameweek, // Show upcoming gameweek during break
                 'doublePointMatch' => null,
-                'existingDoublePointRequest' => null,
                 'gameweekBoost' => null,
             ]);
         }
@@ -115,14 +113,6 @@ class BettingController extends Controller
         // Get the admin-selected double point match for this week
         $doublePointMatch = DoublePointWeeklyMatch::where('week_identifier', $bettingWeekIdentifier)->first();
 
-        // Check if user already has a double point request for this week
-        $existingDoublePointRequest = null;
-        if ($doublePointMatch) {
-            $existingDoublePointRequest = DoublePointRequest::where('user_id', $user->id)
-                ->where('week_identifier', $bettingWeekIdentifier)
-                ->first();
-        }
-
         // A user holds at most one boost row. It only counts against them if it was taken in the
         // current season - an older one is treated as spent and will be reused on activation.
         $gameweekBoost = GameweekBoostRequest::where('user_id', $user->id)->first();
@@ -152,7 +142,6 @@ class BettingController extends Controller
             'gameweek' => $gameweek, // Pass actual gameweek from API
             'upcomingGameweek' => $upcomingGameweek, // Pass upcoming gameweek during breaks
             'doublePointMatch' => $doublePointMatch,
-            'existingDoublePointRequest' => $existingDoublePointRequest,
             'gameweekBoost' => $gameweekBoost,
         ]);
     }
@@ -189,7 +178,6 @@ class BettingController extends Controller
             'predictions' => 'sometimes|array',
             'predictions.*.match_id' => 'required|integer',
             'predictions.*.outcome' => 'required|in:home_win,draw,away_win',
-            'opt_in_double_points' => 'nullable|boolean',
         ]);
 
         if (empty($completePredictions)) {
@@ -205,6 +193,11 @@ class BettingController extends Controller
 
         $allWeeklyMatches = collect($matchesResponse['data']);
         $matchTimes = $allWeeklyMatches->keyBy('id')->map(fn($match) => $match['utcDate']);
+
+        // The week's featured Double Points match applies to everyone, so flag it at creation.
+        // Settlement re-checks this, which covers predictions made before an admin picked the match.
+        $doublePointMatchId = DoublePointWeeklyMatch::where('week_identifier', $bettingWeekIdentifier)
+            ->value('match_id');
 
         $slip = WeeklyBetSlip::firstOrCreate(
             ['user_id' => $user->id, 'week_identifier' => $bettingWeekIdentifier],
@@ -256,6 +249,7 @@ class BettingController extends Controller
                     'away_team_name' => $matchDetail['away']['name'],
                     'predicted_outcome' => $predictionData['outcome'],
                     'match_utc_date_time' => $matchTimeUtc,
+                    'is_double_points' => $doublePointMatchId && (int) $matchId === (int) $doublePointMatchId,
                 ]);
                 $predictionsSavedCount++;
                 Log::info("Prediction for Match ID {$matchId} was VALID and CREATED.", ['user_id' => $user->id]);
@@ -337,66 +331,6 @@ class BettingController extends Controller
                     'week' => $bettingWeekIdentifier,
                     'season' => $currentSeason
                 ]);
-            }
-        }
-
-        // Handle Double Point Opt-In (auto-activated, no admin approval needed)
-        $optInDoublePoints = $request->input('opt_in_double_points', false);
-        if ($optInDoublePoints) {
-            // Powers don't stack: an active Gameweek Boost for this week takes priority
-            $approvedBoostThisWeek = GameweekBoostRequest::where('user_id', $user->id)
-                ->where('status', 'approved')
-                ->where('week_identifier', $bettingWeekIdentifier)
-                ->first();
-
-            if ($approvedBoostThisWeek) {
-                Log::warning('User attempted to opt-in for double points but has an active Gameweek Boost for this week', [
-                    'user_id' => $user->id,
-                    'week' => $bettingWeekIdentifier
-                ]);
-                // Skip double point opt-in silently (user shouldn't see this option anyway due to UI logic)
-            } else {
-                // Get the admin-selected double point match for this week
-                $doublePointMatch = DoublePointWeeklyMatch::where('week_identifier', $bettingWeekIdentifier)->first();
-
-                if ($doublePointMatch) {
-                    // Check if user already has a double point request for this week
-                    $existingRequest = DoublePointRequest::where('user_id', $user->id)
-                        ->where('week_identifier', $bettingWeekIdentifier)
-                        ->first();
-
-                    if (!$existingRequest) {
-                        // Find the prediction for the admin-selected double point match
-                        $prediction = WeeklyBetPrediction::where('weekly_bet_slip_id', $slip->id)
-                            ->where('match_id', $doublePointMatch->match_id)
-                            ->first();
-
-                        if ($prediction) {
-                            DoublePointRequest::create([
-                                'user_id' => $user->id,
-                                'weekly_bet_prediction_id' => $prediction->id,
-                                'week_identifier' => $bettingWeekIdentifier,
-                                'status' => 'approved',
-                                'approved_at' => $this->getEffectiveTime(),
-                            ]);
-
-                            // Activate straight away - this flag is what settlement scores on
-                            $prediction->update(['is_double_points' => true]);
-
-                            $successMessage .= ' Double Points is now ACTIVE on ' . $doublePointMatch->home_team_name . ' vs ' . $doublePointMatch->away_team_name . '!';
-                            Log::info('Double point opt-in auto-activated', [
-                                'user_id' => $user->id,
-                                'match_id' => $doublePointMatch->match_id,
-                                'week' => $bettingWeekIdentifier
-                            ]);
-                        }
-                    } else {
-                        Log::warning('User already has a double point request for this week', [
-                            'user_id' => $user->id,
-                            'week' => $bettingWeekIdentifier
-                        ]);
-                    }
-                }
             }
         }
 

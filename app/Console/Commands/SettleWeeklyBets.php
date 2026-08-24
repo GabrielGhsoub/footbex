@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use App\Models\WeeklyBetSlip;
 use App\Models\GameweekBoostRequest;
+use App\Models\DoublePointWeeklyMatch;
 use App\Services\FootballDataService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
@@ -70,6 +71,15 @@ class SettleWeeklyBets extends Command
                 ->where('status', 'approved')
                 ->exists();
 
+            // The admin-selected Double Points match for this week applies to EVERY player -
+            // there is no opt-in. is_double_points is still honoured for legacy opted-in rows.
+            $doublePointMatchId = DoublePointWeeklyMatch::where('week_identifier', $slip->week_identifier)
+                ->value('match_id');
+
+            if ($doublePointMatchId) {
+                Log::info("SettleWeeklyBets: Week {$slip->week_identifier} double points match is ID {$doublePointMatchId}");
+            }
+
             if ($hasGameweekBoost) {
                 Log::info("SettleWeeklyBets: User {$slip->user_id} has APPROVED Gameweek Boost for week {$slip->week_identifier}");
             }
@@ -118,13 +128,21 @@ class SettleWeeklyBets extends Command
 
                     $prediction->actual_outcome = $actualOutcome;
 
+                    // This match is worth double for everyone if it is the week's featured match.
+                    $isDoublePoints = $prediction->is_double_points
+                        || ($doublePointMatchId && (int) $prediction->match_id === (int) $doublePointMatchId);
+
+                    // Persist it so the DOUBLE badge shows in bet history even when the featured
+                    // match was chosen after this prediction was made.
+                    $prediction->is_double_points = $isDoublePoints;
+
                     // Calculate points: 1 point for correct, 0 for incorrect
                     // Priority: Gameweek Boost > Double Points (they don't stack)
                     if ($prediction->predicted_outcome === $actualOutcome) {
                         if ($hasGameweekBoost) {
                             // Gameweek Boost: ALL correct predictions get 2 points
                             $prediction->points_awarded = 2;
-                        } elseif ($prediction->is_double_points) {
+                        } elseif ($isDoublePoints) {
                             // Double Points: Only this specific match gets 2 points
                             $prediction->points_awarded = 2;
                         } else {
@@ -142,7 +160,7 @@ class SettleWeeklyBets extends Command
                     $logMessage = "SettleWeeklyBets: Settled prediction ID {$prediction->id}. Actual: {$actualOutcome}, Points: {$prediction->points_awarded}";
                     if ($hasGameweekBoost) {
                         $logMessage .= " (GAMEWEEK BOOST)";
-                    } elseif ($prediction->is_double_points) {
+                    } elseif ($isDoublePoints) {
                         $logMessage .= " (DOUBLE POINTS)";
                     }
                     Log::info($logMessage);
